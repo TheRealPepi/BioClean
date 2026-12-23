@@ -6,7 +6,7 @@ Catálogo en español para armar una lista y solicitar una cotización por Whats
 
 Usa Node.js 24 y npm. Desde la raíz del proyecto ejecuta `npm ci` y luego `npm run dev`. Las imágenes ya están preparadas. No necesitas Python ni volver a procesar el PDF para desarrollar o publicar.
 
-| Comando | Resultado |
+| Comando | Resultado | 
 | --- | --- |
 | `npm run build` | Comprueba los tipos y genera el sitio estático en `dist/` |
 | `npm run preview` | Sirve el último build local |
