@@ -82,18 +82,19 @@ test('browse departments, filter, sort, handle no results', async ({ page, isMob
 })
 test('preserves the entire message in a long request', async ({ page }) => {
   await page.goto('/producto/95-6')
-  await page.getByLabel('Variante').first().selectOption('20 L')
-  await page
-    .getByRole('button', { name: /Agregar a cotización/ })
-    .first()
-    .click()
+  const product = page.getByRole('article').first()
+  await expect(product.getByRole('button', { name: 'Pieza', pressed: true })).toBeVisible()
+  await product.getByRole('button', { name: 'Caja' }).click()
+  await product.getByLabel('Variante').selectOption('20 L')
+  await expect(product.getByRole('button', { name: 'Caja', pressed: true })).toBeVisible()
+  await product.getByRole('button', { name: /Agregar a cotización/ }).click()
   await page.getByText('Ver mi cotización').click()
   await customer(page)
   const notes = 'Indicaciones '.repeat(160) + 'fin'
   await page.getByLabel('Comentarios').fill(notes)
   await page.getByRole('button', { name: 'Recibir cotización' }).click()
   const text = await page.getByLabel('Solicitud completa').inputValue()
-  expect(text).toContain('20 L')
+  expect(text).toContain('20 L · Caja')
   expect(text).toContain(notes)
 })
 test('responsive pages fit viewport', async ({ page }) => {

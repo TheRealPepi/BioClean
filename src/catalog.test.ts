@@ -17,6 +17,15 @@ describe('catalog', () => {
       expect(p.variants.length).toBeGreaterThan(0)
     }
   })
+  it('offers Pieza first and Caja second for every product and size', () => {
+    for (const p of products) {
+      for (const size of new Set(p.variants.map((v) => v.size))) {
+        const options = p.variants.filter((v) => v.size === size)
+        expect(options.map((v) => v.presentation), p.id + ' ' + size).toEqual(['Pieza', 'Caja'])
+        expect(options[0].sku).toBe(options[1].sku)
+      }
+    }
+  })
   it('keeps size and pack counts specific to the brand', () => {
     for (const [id, detail] of [
       ['40-1', '40 paquetes de 25 piezas'],
@@ -26,7 +35,9 @@ describe('catalog', () => {
         byId.get(id)?.variants.find((v) => v.size === '8 oz' && v.presentation === 'Caja')?.details,
       ).toBe(detail)
     }
-    expect(byId.get('95-6')?.variants.map((v) => v.size)).toEqual(['1 L', '5 L', '10 L', '20 L'])
+    const sizes = new Set(byId.get('95-6')?.variants.map((v) => v.size))
+    expect([...sizes]).toEqual(['1 L', '5 L', '10 L', '20 L'])
+    expect(byId.get('8-1')?.variants.map((v) => v.details)).toEqual(['', '12 rollos de 180 m'])
   })
   it('searches Spanish names, codes and brands with filters', () => {
     const search = (params: Record<string, string>) =>

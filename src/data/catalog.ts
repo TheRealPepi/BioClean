@@ -893,6 +893,32 @@ groceries(110, [
   ['Jabonera', 'Oval', '1 L', 'DV018'],
 ])
 
+const presentationExceptions = new Set<string>()
+function unitDetails(v: Variant) {
+  if (v.presentation === 'Pieza' || v.presentation === 'Envase') return v.details
+  if (v.presentation === 'Paquete' && v.details) return 'Paquete de ' + v.details
+  return [v.presentation, v.details].filter(Boolean).join(' · ')
+}
+
+// Keep the original variant IDs so saved quotes still resolve after relabeling.
+function pieceAndBox(variants: Variant[]) {
+  const isOuter = (v: Variant) => ['Caja', 'Paca', 'Fardo'].includes(v.presentation)
+  return [...new Set(variants.map((v) => v.size))].flatMap((size) => {
+    const options = variants.filter((v) => v.size === size)
+    const inner = options.find((v) => !isOuter(v))
+    const outer = options.find(isOuter)
+    const sku = options[0].sku
+    const details = inner ? unitDetails(inner) : ''
+    return [
+      inner ? { ...inner, presentation: 'Pieza', details } : option('Pieza', '', size, sku),
+      outer ? { ...outer, presentation: 'Caja' } : option('Caja', details, size, sku),
+    ]
+  })
+}
+for (const product of products) {
+  if (!presentationExceptions.has(product.id)) product.variants = pieceAndBox(product.variants)
+}
+
 export const byId = new Map(products.map((p) => [p.id, p]))
 export const featured = ['104-1', '8-1', '69-1', '89-6', '31-1', '74-3', '12-1', '103-6'].map((id) =>
   byId.get(id)!,
