@@ -543,7 +543,7 @@ add(
   '79-1-1',
   'Aspersor de presión',
   tr,
-  sizes(['2.5 L:102645', '3 L:10835', '5 L:10836', '7 L:10837']),
+  sizes(['2 L:102645', '3 L:10835', '5 L:10836', '7 L:10837']),
 )
 add('79-1-3', 'Aspersor doméstico', tr, sizes(['2 L:10235', '1 L:10929']))
 add('79-3', 'Aspersor manual', kl, piece('55937'))

@@ -67,7 +67,7 @@ describe('catalog', () => {
     const brandsOf = (name: RegExp) => products.filter((p) => name.test(p.name)).map((p) => p.brand)
     expect(brandsOf(/^Bisagra térmica/)).toEqual(['Reyma', 'Reyma'])
     for (const id of ['43-1b0', '43-2b0']) expect(sizes(id)).toEqual(['7 × 7', '8 × 8', '9 × 9'])
-    expect(sizes('79-1-1')).toEqual(['2.5 L', '3 L', '5 L', '7 L'])
+    expect(sizes('79-1-1')).toEqual(['2 L', '3 L', '5 L', '7 L'])
     expect(sizes('79-1-3')).toEqual(['2 L', '1 L'])
     for (const name of [/^Charola 855$/, /^Charola 066$/, /^Hamburguesero$/, /^Plato pastelero 006$/, /^Plato hondo 8$/])
       expect(brandsOf(name)).toEqual(['Reyma'])
