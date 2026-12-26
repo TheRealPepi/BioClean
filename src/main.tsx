@@ -28,6 +28,7 @@ import {
   ClipboardList,
 } from 'lucide-react'
 import { departments, department, products, byId, featured } from './data/catalog'
+import { distributedBrands } from './data/brands'
 import { address, maps, phone, matchingVariant, filterProducts, useCart, labelOf } from './store'
 import { Drawer, WhatsLink, ProductPanel, ProductGrid, deptLink, productLink } from './ui'
 import { CartList, QuotePage } from './Cart'
@@ -299,13 +300,23 @@ function DepartmentGrid({ all = false }) {
 }
 function BrandRow() {
   return (
-    <div className={s.brandRow}>
-      {['Greymoon', 'Kimberly-Clark', 'Diversey', 'Truper', 'Oval', 'Polpusa'].map((b, i) => (
-        <Link key={b} to={brandLink(b)}>
-          <img loading="lazy" alt={b} src={'/images/products/111-' + [10, 8, 3, 5, 2, 9][i] + '.webp'} />
-        </Link>
-      ))}
-    </div>
+    <>
+      <p>
+        ¿No encontraste algún producto en nuestro catálogo? Somos distribuidores de las siguientes
+        marcas. Haz clic en cada una para consultar su catálogo.
+      </p>
+      <div className={s.brandRow}>
+        {distributedBrands.map((b) => (
+          <a key={b.name} href={b.url} target="_blank" rel="noopener noreferrer">
+            <img
+              loading="lazy"
+              alt={'Catálogo de ' + b.name + ' (abre en otra pestaña)'}
+              src={b.image}
+            />
+          </a>
+        ))}
+      </div>
+    </>
   )
 }
 function Steps() {
@@ -558,6 +569,7 @@ function App() {
             element={
               <Page title="Nuestras marcas">
                 <BrandRow />
+                <h2>Marcas en nuestro catálogo</h2>
                 <div className={s.brandList}>
                   {brands.map((b) => (
                     <Link key={b} to={brandLink(b)}>

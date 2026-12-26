@@ -116,6 +116,22 @@ test('responsive pages fit viewport', async ({ page }) => {
     )
   }
 })
+test('brand logos open the distributor catalogs', async ({ page }) => {
+  await page.goto('/marcas')
+  await expect(page.getByText('¿No encontraste algún producto en nuestro catálogo?')).toBeVisible()
+  const logos = page.getByRole('link', { name: /^Catálogo de .+ \(abre en otra pestaña\)$/ })
+  await expect(logos).toHaveCount(10)
+  for (const logo of await logos.all()) {
+    await expect(logo).toHaveAttribute('href', /^https:/)
+    await expect(logo).toHaveAttribute('target', '_blank')
+  }
+})
+test('shows a single sale unit without a presentation selector', async ({ page }) => {
+  await page.goto('/producto/14-1')
+  const product = page.getByRole('article').first()
+  await expect(product.getByText('Paca', { exact: true })).toBeVisible()
+  await expect(product.getByRole('button', { name: /^(Pieza|Caja|Paca)$/ })).toHaveCount(0)
+})
 test('finds an exact code belonging to a secondary variant', async ({ page }) => {
   await page.goto('/')
   await page.getByLabel('Buscar productos').fill('PH24101')

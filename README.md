@@ -30,10 +30,20 @@ Edita `src/data/catalog.ts` y los archivos WebP en `public/images/products/`. Us
 
 Los 92 folios con productos se agrupan en 12 departamentos. Los tamaños de un mismo artículo pueden compartir ficha y foto. La portada, los anuncios de distribuciones, los logos y las fotos de dispensadores de referencia junto a consumibles no se cuentan como productos independientes.
 
+### Unidades de venta
+
+Las unidades confirmadas por Bio Clean están en `saleUnits`, en `src/data/catalog.ts`. Cada regla asigna una sola unidad (Pieza, Caja, Paca, Par o Kilogramo) por clave, por ID de producto o por departamento, en ese orden de prioridad. Para cambiar cómo se vende un producto, edita o agrega su regla.
+
+Lo que no tiene regla ofrece Pieza y Caja. En ese caso, Pieza corresponde a la unidad individual del catálogo, que puede ser un paquete o rollo, y Caja incluye las pacas y los fardos. Solo se indica la cantidad por caja cuando se conoce.
+
+### Marcas
+
+Los logos de la sección de marcas y sus enlaces están en `src/data/brands.ts`. Cada uno abre el catálogo o sitio oficial del fabricante.
+
 ### Datos pendientes de confirmación comercial
 
-- Cada variante ofrece Pieza y Caja por defecto. Pieza corresponde a la unidad individual del catálogo, que puede ser un paquete, rollo o par. Caja incluye las pacas y los fardos. Solo se indica la cantidad por caja cuando se conoce. Para conservar las presentaciones originales de un producto, agrega su ID a `presentationExceptions` en `src/data/catalog.ts`.
-- La página 21 repite SE24401 en dos productos. La 61 usa KLERAT junto a otra presentación. Se conserva el nombre descriptivo en la solicitud para distinguirlos.
+- La bolsa doméstica en rollo de 50 × 60 cm no aparece en el PDF. Falta confirmar cuántas bolsas trae cada rollo.
+- La página 21 repite SE24401 en dos productos y ambos se ofrecen solo por caja. La 61 usa KLERAT junto a otra presentación. Se conserva el nombre descriptivo en la solicitud para distinguirlos.
 - Verifica las claves impresas en las imágenes de las páginas 24–26, 42 y 75, la clave repetida 55937 en la 79 y la clave de tres pulgadas 1449 de la 86. Se usaron las medidas visibles en la página 75 en lugar del texto de empaque superpuesto del PDF.
 - Las presentaciones de 1, 5, 10 y 20 L se aplican a la línea propia según la página 93. Verifica excepciones, fotos compartidas y nombres abreviados de los productos de esa línea.
 

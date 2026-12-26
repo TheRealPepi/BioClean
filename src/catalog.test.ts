@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { existsSync } from 'node:fs'
-import { products, byId, departments } from './data/catalog'
+import { products, byId, departments, saleUnits } from './data/catalog'
 import { validPhone, filterProducts, useCart, quote, quoteLink } from './store'
 describe('catalog', () => {
   it('covers the PDF and has stable keys and resolvable images', () => {
@@ -17,14 +17,61 @@ describe('catalog', () => {
       expect(p.variants.length).toBeGreaterThan(0)
     }
   })
-  it('offers Pieza first and Caja second for every product and size', () => {
+  it('offers the confirmed sale unit, or Pieza then Caja when there is none', () => {
     for (const p of products) {
       for (const size of new Set(p.variants.map((v) => v.size))) {
         const options = p.variants.filter((v) => v.size === size)
-        expect(options.map((v) => v.presentation), p.id + ' ' + size).toEqual(['Pieza', 'Caja'])
-        expect(options[0].sku).toBe(options[1].sku)
+        const unit =
+          saleUnits.sku[options[0].sku] ??
+          saleUnits.product[p.id] ??
+          saleUnits.department[p.departmentId]
+        expect(options.map((v) => v.presentation), p.id + ' ' + size).toEqual(
+          unit ? [unit] : ['Pieza', 'Caja'],
+        )
+        expect(new Set(options.map((v) => v.sku)).size).toBe(1)
       }
     }
+  })
+  it('has no sale unit rule pointing to a missing product', () => {
+    const skus = new Set(products.flatMap((p) => p.variants.map((v) => v.sku)))
+    expect(Object.keys(saleUnits.sku).filter((sku) => !skus.has(sku))).toEqual([])
+    expect(Object.keys(saleUnits.product).filter((id) => !byId.has(id))).toEqual([])
+    expect(
+      Object.keys(saleUnits.department).filter((id) => !departments.some((d) => d.id === id)),
+    ).toEqual([])
+  })
+  it('keeps the units and contents requested by Bio Clean', () => {
+    const labels = (id: string) =>
+      byId.get(id)?.variants.map((v) => [v.presentation, v.details].filter(Boolean).join(' · '))
+    expect(labels('7-1')).toEqual(['Caja · 16 rollos de 528 hojas'])
+    expect(labels('7-3')).toEqual(['Caja · 30 paquetes de 200 piezas'])
+    expect(labels('14-1')).toEqual(['Paca · 8 paquetes de 12 rollos de 300 hojas'])
+    expect(labels('23-1')).toEqual(['Paca · 48 rollos de 300 hojas'])
+    expect(labels('71-1-1')).toEqual(['Par'])
+    expect(labels('73-2-1')).toEqual(['Kilogramo'])
+    expect(labels('109-5')).toEqual(['Pieza · 32 L'])
+    // Matches by name so new brooms, brushes and similar items cannot miss the rule.
+    const byPiece =
+      /^(escoba|escobillón|cepillo|mechudo|recogedor|mop|rastrillo|aspersor|franela|jerga|paño de (microfibra|franela)|rafia|soga|fibra fregón)/i
+    for (const p of products.filter((p) => p.departmentId === 'jarceria' && byPiece.test(p.name)))
+      expect(new Set(p.variants.map((v) => v.presentation)), p.name).toEqual(new Set(['Pieza']))
+  })
+  it('limits sizes, colors and brands to what is in stock', () => {
+    const sizes = (id: string) => [...new Set(byId.get(id)?.variants.map((v) => v.size))]
+    expect(sizes('35-1')).toEqual(
+      ['Verde', 'Naranja'].flatMap((c) =>
+        ['50 × 60 cm', '62 × 85 cm', '90 × 120 cm'].map((s) => s + ' · ' + c),
+      ),
+    )
+    expect(sizes('36-1')).toEqual(['50 × 60 cm · Blanca', '75 × 90 cm · Negra'])
+    const brandsOf = (name: RegExp) => products.filter((p) => name.test(p.name)).map((p) => p.brand)
+    expect(brandsOf(/^Bisagra térmica/)).toEqual(Array(4).fill('Reyma'))
+    for (const name of [/^Charola 855$/, /^Charola 066$/, /^Hamburguesero$/, /^Plato pastelero 006$/])
+      expect(brandsOf(name)).toEqual(['Reyma'])
+    expect(brandsOf(/^Vaso de papel$/)).toEqual(['Converpro'])
+    expect(brandsOf(/^Contenedor|066$/)).toEqual(['Reyma'])
+    for (const p of products.filter((p) => p.sourcePage === 110))
+      expect(p.departmentId).toBe('dispensadores')
   })
   it('keeps size and pack counts specific to the brand', () => {
     for (const [id, detail] of [
@@ -45,6 +92,7 @@ describe('catalog', () => {
     expect(search({ q: 'higienico JUMBO', marca: 'Greymoon', presentacion: 'Caja' })).toEqual(['8-1'])
     expect(search({ q: 'AD20015' })).toEqual(['7-1'])
     expect(search({ q: 'scotch brite p94', departamento: 'jarceria' })).toEqual(['69-1'])
+    expect(search({ q: 'contenedor' })).toHaveLength(4)
     expect(search({ q: 'no-existe-xyz' })).toEqual([])
   })
 })
