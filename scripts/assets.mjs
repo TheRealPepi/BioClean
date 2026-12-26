@@ -15,6 +15,7 @@ for (const f of readdirSync('.catalog-cache')) {
   if (
     [24, 25, 26, 42, 68, 71, 72, 75, 77, 78, 81, 84, 86, 87].includes(p) ||
     (p === 79 && i < 3) ||
+    (p === 29 && i === 1) ||
     [
       '70-4',
       '73-2',
@@ -42,6 +43,8 @@ async function split(id, boxes, scale = false) {
     await save(id + '-' + (i + 1), sharp(src(id)).extract({ left, top, width: cw, height: ch }))
   }
 }
+// Sin la leyenda en inglés que aparece debajo del dispensador ES4.
+await save('29-1', sharp(src('29-1')).extract({ left: 0, top: 0, width: 234, height: 208 }))
 await split('24-1', [
   [50, 286, 120, 159],
   [318, 285, 115, 155],

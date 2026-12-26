@@ -194,16 +194,17 @@ dept = 'manos'
   ['28-1', 'Jabón en espuma ES10', '8371-02'],
   ['28-3', 'Alcohol en espuma ES10', '8351-02'],
   ['28-5', 'Jabón en espuma ES4', '5069-02'],
-  ['29-6', 'Alcohol en espuma ES4', '5063-02'],
+  ['29-6', 'Alcohol en espuma ES4', '5063-02', '29-1'],
   ['29-2', 'Jabón líquido NXT Deluxe', '4171-08'],
   ['29-3', 'Alcohol líquido NXT Advanced', '2156-08'],
-].forEach(([id, name, sku], i) =>
+].forEach(([id, name, sku, photo], i) =>
   add(
     id,
     name,
     i === 4 ? 'Gojo' : 'Purell',
     piece(sku, i < 4 ? '1.2 L · 1,090 disparos' : '1 L'),
     i < 2 ? 'Sistema automático.' : 'Sistema de presión manual.',
+    photo,
   ),
 )
 
@@ -247,21 +248,22 @@ add(
   '35-1',
   'Bolsa de basura doméstica en rollo',
   pol,
-  ['Blanca', 'Verde', 'Naranja', 'Negra'].flatMap((c) =>
-    ['62 × 85 cm', '90 × 120 cm'].flatMap((s, i) =>
-      ['Rollo', 'Fardo'].map((u) => option(u, (i ? 30 : 40) + ' bolsas por rollo', s + ' · ' + c)),
-    ),
+  ['Verde', 'Naranja'].flatMap((c) =>
+    [
+      ['50 × 60 cm', ''],
+      ['62 × 85 cm', '40 bolsas por rollo'],
+      ['90 × 120 cm', '30 bolsas por rollo'],
+    ].flatMap(([s, detail]) => ['Rollo', 'Fardo'].map((u) => option(u, detail, s + ' · ' + c))),
   ),
 )
 add(
   '36-1',
   'Bolsa de basura en cajita',
   pol,
-  ['Blanca', 'Negra'].flatMap((c) =>
-    measures('50x60 62x85 75x90').map((s, i) =>
-      option('Caja', [20, 18, 15][i] + ' bolsas por rollo', s + ' · ' + c),
-    ),
-  ),
+  [
+    option('Caja', '20 bolsas por rollo', '50 × 60 cm · Blanca'),
+    option('Caja', '15 bolsas por rollo', '75 × 90 cm · Negra'),
+  ],
 )
 add(
   '37-1',
@@ -319,46 +321,28 @@ for (const [i, brand] of [rey, 'Convermex'].entries()) {
         ),
   ),
 )
-const foam = 'Espumados Bio'
-;[
-  ['Hamburguesero', 'CNH10PBIO'],
-  ['Contenedor 7 × 7 liso', 'CN7X7L4PBIO'],
-  ['Contenedor 7 × 7 con división', 'CN7X7D4PBIO'],
-  ['Contenedor 8 × 8 liso', 'CN8X8L4PBIO'],
-  ['Contenedor 8 × 8 con división', 'CN8X8D4PBIO'],
-  ['Contenedor 9 × 9 liso', 'CN9X9L4PBIO'],
-  ['Contenedor 9 × 9 con división', 'CN9X9D4PBIO'],
-].forEach(([n, s], i) => add('42-1-' + (i + 1), n, foam, piece(s)))
-add('42-2-1', 'Charola 066', foam, piece('CH066MABIO'))
-add('42-2-2', 'Charola 855', foam, piece('CH855MABIO'))
-add('42-3-1', 'Plato hondo 8', foam)
-add('42-4-1', 'Plato 006', foam)
-for (const [i, b] of [rey, conv].entries()) {
-  for (const [j, type] of ['lisa', 'con división'].entries()) {
-    const pic = '43-' + (j + 1)
-    add(
-      pic + 'b' + i,
-      'Bisagra térmica ' + type,
-      b,
-      ['7 × 7', '8 × 8'].flatMap((s) => pack(4, 50, '', 'Caja', s)),
-      '',
-      pic,
-    )
-    add('44-' + (j + 1) + 'b' + i, 'Bisagra térmica 9 × 9 ' + type, b, pack(4, 50), '', '44-' + (j + 1))
-  }
-  ;['Charola 855', 'Charola 066', 'Plato pastelero 066', 'Plato hondo 8'].forEach((n, j) =>
-    add(
-      '45-' + (j + 1) + 'b' + i,
-      n,
-      b,
-      pack(j < 2 ? 10 : j === 3 && i ? 25 : 20, j < 2 ? 50 : j === 3 && i ? 20 : 25, '', 'Paca'),
-      '',
-      '45-' + (j + 1),
-    ),
+add('42-3-1', 'Plato hondo 8', 'Espumados Bio')
+const container = 'Contenedor para alimentos.'
+// Contenedores, charolas, hamburguesero y plato pastelero se venden solo en marca Reyma.
+// El sufijo b0 conserva los enlaces y las listas guardadas.
+for (const [j, type] of ['lisa', 'con división'].entries()) {
+  const n = j + 1
+  add(
+    '43-' + n + 'b0',
+    'Bisagra térmica ' + type,
+    rey,
+    ['7 × 7', '8 × 8'].flatMap((s) => pack(4, 50, '', 'Caja', s)),
+    container,
+    '43-' + n,
   )
+  add('44-' + n + 'b0', 'Bisagra térmica 9 × 9 ' + type, rey, pack(4, 50), container, '44-' + n)
 }
+add('45-1b0', 'Charola 855', rey, pack(10, 50, '', 'Paca'), '', '45-1')
+add('45-2b0', 'Charola 066', rey, pack(10, 50, '', 'Paca'), '', '45-2')
+add('45-3b0', 'Plato pastelero 006', rey, pack(20, 25, '', 'Paca'), '', '45-3')
+add('45-4b0', 'Plato hondo 8', rey, pack(20, 25, '', 'Paca'), '', '45-4')
+add('45-4b1', 'Plato hondo 8', conv, pack(25, 20, '', 'Paca'), '', '45-4')
 add('44-3', 'Hamburguesero', rey, pack(10, 50))
-add('44-3c', 'Hamburguesero', 'Convermex', pack(4, 50), '', '44-3')
 ;['lisa', 'con división'].forEach((s, i) =>
   add(
     '46-' + (2 - i),
@@ -369,15 +353,13 @@ add('44-3c', 'Hamburguesero', 'Convermex', pack(4, 50), '', '44-3')
 )
 add('47-4', 'Hamburguesero de caña', conv, pack(12, 25))
 add('47-1', 'Plato de caña de 9 pulgadas', em, pack(4, 125))
-;[em, conv].forEach((b, i) =>
-  add(
-    '47-2b' + i,
-    'Vaso de papel',
-    b,
-    ['8 oz', '10 oz', '12 oz'].flatMap((n) => pack(20, 50, '', 'Caja', n)),
-    '',
-    '47-2',
-  ),
+add(
+  '47-2b1',
+  'Vaso de papel',
+  conv,
+  ['8 oz', '10 oz', '12 oz'].flatMap((n) => pack(20, 50, '', 'Caja', n)),
+  '',
+  '47-2',
 )
 add('47-3', 'Portavasos', em)
 const bundle = (n: number) => box('', n + ' piezas', 'Paquete')
@@ -528,7 +510,7 @@ add('72-1-3', 'Paño de microfibra', '3M', piece('', '40 × 40 cm'))
 add('72-1-4', 'Paño de franela', 'Carpe', piece('', '50 × 100 cm'))
 add('73-1', 'Cepillo tipo plancha', kl)
 add('73-3', 'Escobillón de plástico', kl)
-add('73-2-1', 'Estopa crema fina', kl)
+add('73-2-1', 'Estopa crema fina', kl, [option('Kilogramo')])
 add('73-4', 'Cepillo de manos', 'Castor')
 add('74-1', 'Mechudo de microfibra', 'Castor', piece('', '250 g'))
 add('74-2-1', 'Recogedor de plástico fijo', kl)
@@ -884,6 +866,7 @@ groceries(109, [
   ['Pinza para ropa'],
 ])
 products.find((p) => p.id === '109-3')!.variants = sizes(['Con aro', 'Sin aro'])
+dept = 'dispensadores'
 groceries(110, [
   ['Jabonera', 'Oval', '1 L', 'DV045'],
   ['Jabonera automática', 'Oval', '', 'DV021'],
@@ -893,7 +876,92 @@ groceries(110, [
   ['Jabonera', 'Oval', '1 L', 'DV018'],
 ])
 
-const presentationExceptions = new Set<string>()
+// Unidades de venta confirmadas por Bio Clean. Tiene prioridad la clave, luego el producto y al
+// final el departamento. Lo que no aparece aquí se ofrece por Pieza y por Caja.
+type SaleUnit = 'Pieza' | 'Caja' | 'Paca' | 'Par' | 'Kilogramo'
+export const saleUnits: Record<'sku' | 'product' | 'department', Record<string, SaleUnit>> = {
+  sku: {
+    'AD200-15': 'Caja',
+    'AD200-67': 'Caja',
+    'AD200-70': 'Caja',
+    'LUTB225-06': 'Caja',
+    '90497': 'Paca',
+    '90498': 'Paca',
+    HB03212: 'Caja',
+    SE24401: 'Caja',
+    PH24102: 'Paca',
+    PH19101: 'Paca',
+    JA049: 'Pieza',
+  },
+  product: {
+    // Escobas
+    '66-1': 'Pieza',
+    '66-2': 'Pieza',
+    '66-3-1': 'Pieza',
+    '66-4': 'Pieza',
+    '67-1': 'Pieza',
+    '67-4': 'Pieza',
+    '68-1-1': 'Pieza',
+    '68-1-2': 'Pieza',
+    '68-1-3': 'Pieza',
+    '68-1-4': 'Pieza',
+    '68-1-5': 'Pieza',
+    '68-1-6': 'Pieza',
+    // Cepillos y escobillón
+    '67-2-1': 'Pieza',
+    '67-3': 'Pieza',
+    '73-1': 'Pieza',
+    '73-3': 'Pieza',
+    '73-4': 'Pieza',
+    '78-1-1': 'Pieza',
+    '78-1-2': 'Pieza',
+    '78-1-3': 'Pieza',
+    // Fibra Fregón, rafia y soga
+    '70-1': 'Pieza',
+    '70-2': 'Pieza',
+    '70-4-1': 'Pieza',
+    // Guantes Truper
+    '71-1-1': 'Par',
+    '71-1-2': 'Par',
+    '71-1-3': 'Par',
+    '71-1-4': 'Par',
+    // Franelas, jergas y microfibras
+    '72-1-1': 'Pieza',
+    '72-1-2': 'Pieza',
+    '72-1-3': 'Pieza',
+    '72-1-4': 'Pieza',
+    // Estopa
+    '73-2-1': 'Kilogramo',
+    // Mechudos, recogedores y mops
+    '74-1': 'Pieza',
+    '75-1-1': 'Pieza',
+    '74-2-1': 'Pieza',
+    '74-2-2': 'Pieza',
+    '76-2-1': 'Pieza',
+    // Rastrillos
+    '77-1-1': 'Pieza',
+    '77-1-2': 'Pieza',
+    '77-1-3': 'Pieza',
+    '77-1-4': 'Pieza',
+    '77-1-5': 'Pieza',
+    // Aspersores
+    '79-1-1': 'Pieza',
+    '79-1-2': 'Pieza',
+    '79-1-3': 'Pieza',
+    '79-3': 'Pieza',
+    // Detergentes de 10 kg y Pinol de 9 L
+    '103-1': 'Pieza',
+    '103-2': 'Pieza',
+    '104-4': 'Pieza',
+  },
+  department: {
+    dispensadores: 'Pieza',
+    quimicos: 'Pieza',
+    tapetes: 'Pieza',
+    plagas: 'Pieza',
+    especialidades: 'Pieza',
+  },
+}
 function unitDetails(v: Variant) {
   if (v.presentation === 'Pieza' || v.presentation === 'Envase') return v.details
   if (v.presentation === 'Paquete' && v.details) return 'Paquete de ' + v.details
@@ -901,22 +969,29 @@ function unitDetails(v: Variant) {
 }
 
 // Keep the original variant IDs so saved quotes still resolve after relabeling.
-function pieceAndBox(variants: Variant[]) {
+function saleOptions(options: Variant[], unit?: SaleUnit): Variant[] {
   const isOuter = (v: Variant) => ['Caja', 'Paca', 'Fardo'].includes(v.presentation)
-  return [...new Set(variants.map((v) => v.size))].flatMap((size) => {
-    const options = variants.filter((v) => v.size === size)
-    const inner = options.find((v) => !isOuter(v))
-    const outer = options.find(isOuter)
-    const sku = options[0].sku
-    const details = inner ? unitDetails(inner) : ''
-    return [
-      inner ? { ...inner, presentation: 'Pieza', details } : option('Pieza', '', size, sku),
-      outer ? { ...outer, presentation: 'Caja' } : option('Caja', details, size, sku),
-    ]
-  })
+  const inner = options.find((v) => !isOuter(v))
+  const outer = options.find(isOuter)
+  const { size, sku } = options[0]
+  const details = inner ? unitDetails(inner) : ''
+  const piece = inner ? { ...inner, presentation: 'Pieza', details } : option('Pieza', '', size, sku)
+  const box = outer ? { ...outer, presentation: 'Caja' } : option('Caja', details, size, sku)
+  if (!unit) return [piece, box]
+  if (unit === 'Pieza') return [piece]
+  const contents = inner?.details ?? ''
+  return unit === 'Caja' || unit === 'Paca'
+    ? [{ ...box, presentation: unit, details: outer?.details ?? contents }]
+    : [{ ...piece, presentation: unit, details: contents }]
 }
-for (const product of products) {
-  if (!presentationExceptions.has(product.id)) product.variants = pieceAndBox(product.variants)
+for (const p of products) {
+  p.variants = [...new Set(p.variants.map((v) => v.size))].flatMap((size) => {
+    const options = p.variants.filter((v) => v.size === size)
+    return saleOptions(
+      options,
+      saleUnits.sku[options[0].sku] ?? saleUnits.product[p.id] ?? saleUnits.department[p.departmentId],
+    )
+  })
 }
 
 export const byId = new Map(products.map((p) => [p.id, p]))

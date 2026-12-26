@@ -725,6 +725,9 @@
   grid-template-columns: repeat(6, minmax(0, 1fr));
   margin: 24px 0;
 }
+.brandRow {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
 .brandRow a {
   border: 1px solid var(--border);
   border-radius: 14px;
@@ -1043,9 +1046,6 @@
   .actions .primary {
     padding: 0 8px;
   }
-  .brandRow {
-    grid-template-columns: repeat(3, 1fr);
-  }
   .footer > .wrap {
     flex-wrap: wrap;
   }
@@ -1296,6 +1296,9 @@
   .brandRow,
   .brandList {
     gap: 9px;
+  }
+  .brandRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .brandList a {
     font-size: 13px;
