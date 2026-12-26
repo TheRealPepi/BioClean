@@ -321,9 +321,8 @@ for (const [i, brand] of [rey, 'Convermex'].entries()) {
         ),
   ),
 )
-add('42-3-1', 'Plato hondo 8', 'Espumados Bio')
 const container = 'Contenedor para alimentos.'
-// Contenedores, charolas, hamburguesero y plato pastelero se venden solo en marca Reyma.
+// Contenedores, charolas, hamburguesero y platos se venden solo en marca Reyma.
 // El sufijo b0 conserva los enlaces y las listas guardadas.
 for (const [j, type] of ['lisa', 'con división'].entries()) {
   const n = j + 1
@@ -331,17 +330,15 @@ for (const [j, type] of ['lisa', 'con división'].entries()) {
     '43-' + n + 'b0',
     'Bisagra térmica ' + type,
     rey,
-    ['7 × 7', '8 × 8'].flatMap((s) => pack(4, 50, '', 'Caja', s)),
+    ['7 × 7', '8 × 8', '9 × 9'].flatMap((s) => pack(4, 50, '', 'Caja', s)),
     container,
     '43-' + n,
   )
-  add('44-' + n + 'b0', 'Bisagra térmica 9 × 9 ' + type, rey, pack(4, 50), container, '44-' + n)
 }
 add('45-1b0', 'Charola 855', rey, pack(10, 50, '', 'Paca'), '', '45-1')
 add('45-2b0', 'Charola 066', rey, pack(10, 50, '', 'Paca'), '', '45-2')
 add('45-3b0', 'Plato pastelero 006', rey, pack(20, 25, '', 'Paca'), '', '45-3')
 add('45-4b0', 'Plato hondo 8', rey, pack(20, 25, '', 'Paca'), '', '45-4')
-add('45-4b1', 'Plato hondo 8', conv, pack(25, 20, '', 'Paca'), '', '45-4')
 add('44-3', 'Hamburguesero', rey, pack(10, 50))
 ;['lisa', 'con división'].forEach((s, i) =>
   add(
@@ -542,8 +539,12 @@ add('76-3-1', 'Bastón para mop', oso, piece(), 'El mop se vende por separado.')
     piece(['11539', '10656', '20653'][i]),
   ),
 )
-add('79-1-1', 'Aspersor de presión', tr, sizes(['7 L:10837', '5 L:10836', '3 L:10835']))
-add('79-1-2', 'Aspersor de 2.5 L', tr, piece('102645'))
+add(
+  '79-1-1',
+  'Aspersor de presión',
+  tr,
+  sizes(['2.5 L:102645', '3 L:10835', '5 L:10836', '7 L:10837']),
+)
 add('79-1-3', 'Aspersor doméstico', tr, sizes(['2 L:10235', '1 L:10929']))
 add('79-3', 'Aspersor manual', kl, piece('55937'))
 
@@ -894,6 +895,13 @@ export const saleUnits: Record<'sku' | 'product' | 'department', Record<string, 
     JA049: 'Pieza',
   },
   product: {
+    // Jaladores y bomba destapacaños
+    '64-1': 'Pieza',
+    '64-2': 'Pieza',
+    '65-1': 'Pieza',
+    '65-2': 'Pieza',
+    '65-3': 'Pieza',
+    '65-4': 'Pieza',
     // Escobas
     '66-1': 'Pieza',
     '66-2': 'Pieza',
@@ -932,12 +940,14 @@ export const saleUnits: Record<'sku' | 'product' | 'department', Record<string, 
     '72-1-4': 'Pieza',
     // Estopa
     '73-2-1': 'Kilogramo',
-    // Mechudos, recogedores y mops
+    // Mechudos, recogedores, cubeta, mops y bastón
     '74-1': 'Pieza',
     '75-1-1': 'Pieza',
     '74-2-1': 'Pieza',
     '74-2-2': 'Pieza',
+    '74-3': 'Pieza',
     '76-2-1': 'Pieza',
+    '76-3-1': 'Pieza',
     // Rastrillos
     '77-1-1': 'Pieza',
     '77-1-2': 'Pieza',
@@ -946,7 +956,6 @@ export const saleUnits: Record<'sku' | 'product' | 'department', Record<string, 
     '77-1-5': 'Pieza',
     // Aspersores
     '79-1-1': 'Pieza',
-    '79-1-2': 'Pieza',
     '79-1-3': 'Pieza',
     '79-3': 'Pieza',
     // Detergentes de 10 kg y Pinol de 9 L
