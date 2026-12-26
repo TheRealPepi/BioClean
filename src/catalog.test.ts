@@ -5,7 +5,7 @@ import { validPhone, filterProducts, useCart, quote, quoteLink } from './store'
 describe('catalog', () => {
   it('covers the PDF and has stable keys and resolvable images', () => {
     expect(departments).toHaveLength(12)
-    expect(new Set(products.map((p) => p.sourcePage)).size).toBe(92)
+    expect(new Set(products.map((p) => p.sourcePage)).size).toBe(91)
     expect(byId.size).toBe(products.length)
     for (const d of departments) {
       expect(products.some((p) => p.departmentId === d.id)).toBe(true)
@@ -52,7 +52,7 @@ describe('catalog', () => {
     expect(labels('109-5')).toEqual(['Pieza · 32 L'])
     // Matches by name so new brooms, brushes and similar items cannot miss the rule.
     const byPiece =
-      /^(escoba|escobillón|cepillo|mechudo|recogedor|mop|rastrillo|aspersor|franela|jerga|paño de (microfibra|franela)|rafia|soga|fibra fregón)/i
+      /^(jalador|bomba|cubeta|bastón|escoba|escobillón|cepillo|mechudo|recogedor|mop|rastrillo|aspersor|franela|jerga|paño de (microfibra|franela)|rafia|soga|fibra fregón)/i
     for (const p of products.filter((p) => p.departmentId === 'jarceria' && byPiece.test(p.name)))
       expect(new Set(p.variants.map((v) => v.presentation)), p.name).toEqual(new Set(['Pieza']))
   })
@@ -65,8 +65,11 @@ describe('catalog', () => {
     )
     expect(sizes('36-1')).toEqual(['50 × 60 cm · Blanca', '75 × 90 cm · Negra'])
     const brandsOf = (name: RegExp) => products.filter((p) => name.test(p.name)).map((p) => p.brand)
-    expect(brandsOf(/^Bisagra térmica/)).toEqual(Array(4).fill('Reyma'))
-    for (const name of [/^Charola 855$/, /^Charola 066$/, /^Hamburguesero$/, /^Plato pastelero 006$/])
+    expect(brandsOf(/^Bisagra térmica/)).toEqual(['Reyma', 'Reyma'])
+    for (const id of ['43-1b0', '43-2b0']) expect(sizes(id)).toEqual(['7 × 7', '8 × 8', '9 × 9'])
+    expect(sizes('79-1-1')).toEqual(['2.5 L', '3 L', '5 L', '7 L'])
+    expect(sizes('79-1-3')).toEqual(['2 L', '1 L'])
+    for (const name of [/^Charola 855$/, /^Charola 066$/, /^Hamburguesero$/, /^Plato pastelero 006$/, /^Plato hondo 8$/])
       expect(brandsOf(name)).toEqual(['Reyma'])
     expect(brandsOf(/^Vaso de papel$/)).toEqual(['Converpro'])
     expect(brandsOf(/^Contenedor|066$/)).toEqual(['Reyma'])
@@ -92,7 +95,7 @@ describe('catalog', () => {
     expect(search({ q: 'higienico JUMBO', marca: 'Greymoon', presentacion: 'Caja' })).toEqual(['8-1'])
     expect(search({ q: 'AD20015' })).toEqual(['7-1'])
     expect(search({ q: 'scotch brite p94', departamento: 'jarceria' })).toEqual(['69-1'])
-    expect(search({ q: 'contenedor' })).toHaveLength(4)
+    expect(search({ q: 'contenedor' })).toHaveLength(2)
     expect(search({ q: 'no-existe-xyz' })).toEqual([])
   })
 })

@@ -121,11 +121,6 @@ const sheets = {
     [256, 31, 81, 95],
     [309, 31, 87, 101],
   ],
-  '79-1': [
-    [39, 46, 107, 100],
-    [240, 69, 38, 80],
-    [318, 74, 80, 76],
-  ],
   '81-1': [[95, 8, 151, 139]],
   '82-1': [
     [77, 39, 39, 113],
@@ -159,3 +154,44 @@ const sheets = {
   '76-3': [[10, 42, 329, 156]],
 }
 for (const [id, boxes] of Object.entries(sheets)) await split(id, boxes, true)
+// Aspersores de 2.5, 3, 5 y 7 L en una sola foto, sin los textos de la hoja del proveedor.
+const cover = (boxes) =>
+  Buffer.from(
+    '<svg width="800" height="427" fill="white">' +
+      boxes.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`).join('') +
+      '</svg>',
+  )
+const sprayers = await sharp(src('79-1'))
+  .flatten({ background: 'white' })
+  .composite([
+    {
+      input: cover([
+        [146, 78, 26, 34],
+        [145, 242, 19, 6],
+        [218, 242, 17, 6],
+        [228, 80, 150, 42],
+        [288, 180, 10, 7],
+        [292, 120, 90, 68],
+        [470, 90, 24, 43],
+        [523, 105, 14, 29],
+        [553, 155, 21, 90],
+      ]),
+    },
+  ])
+  .png()
+  .toBuffer()
+const crop = (left, top, width, height) =>
+  sharp(sprayers).extract({ left, top, width, height }).png().toBuffer()
+await save(
+  '79-1-1',
+  sharp(
+    await sharp({ create: { width: 290, height: 170, channels: 3, background: 'white' } })
+      .composite([
+        { input: await crop(488, 112, 68, 134), left: 4, top: 31 },
+        { input: await crop(90, 82, 204, 164), left: 82, top: 1 },
+      ])
+      .png()
+      .toBuffer(),
+  ),
+)
+await save('79-1-3', sharp(src('79-1')).extract({ left: 636, top: 121, width: 160, height: 124 }))

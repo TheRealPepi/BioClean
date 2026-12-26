@@ -28,7 +28,7 @@ El navegador guarda en localStorage únicamente identificadores de productos y v
 
 Edita `src/data/catalog.ts` y los archivos WebP en `public/images/products/`. Usa las funciones de productos y presentaciones existentes. Cada ID empieza con la página física del PDF y debe permanecer estable para conservar enlaces y listas. La columna “Página del PDF” del CSV cuenta la portada como 1. El CSV es una exportación para revisión, los cambios se aplican en TypeScript. Tras editar, regenera el CSV, ejecuta las pruebas y vuelve a compilar.
 
-Los 92 folios con productos se agrupan en 12 departamentos. Los tamaños de un mismo artículo pueden compartir ficha y foto. La portada, los anuncios de distribuciones, los logos y las fotos de dispensadores de referencia junto a consumibles no se cuentan como productos independientes.
+Los productos provienen de 91 folios del PDF y se agrupan en 12 departamentos. Los tamaños de un mismo artículo pueden compartir ficha y foto. La portada, los anuncios de distribuciones, los logos y las fotos de dispensadores de referencia junto a consumibles no se cuentan como productos independientes.
 
 ### Unidades de venta
 
